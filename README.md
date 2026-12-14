@@ -115,6 +115,25 @@ Lyria can be run with:
 
 This generator uses the Google `google-genai` realtime music session under the hood and saves fixed-length `.wav` files for each prompt. Set either `GOOGLE_API_KEY` or `GEMINI_API_KEY` before running.
 
+### MagentaRT
+MagentaRT runs Magenta RealTime 3 (`mrt3_base`) locally with JAX:
+`python run_generation.py generator=magentart`
+
+It needs its own environment, `environment_magentart` (Python 3.12+):
+`conda env create -f environment_magentart.yml`
+`conda activate environment_magentart && uv pip install -r requirements-magentart.txt`
+
+The checkpoint and resources are already in `generator.magenta_home`. These commands download them:
+`mrt models init --a2a --download-path /dartfs/rc/lab/S/SinghN/shared/models/magenta_rt3`
+`mrt checkpoints download mrt3_base --a2a --download-path /dartfs/rc/lab/S/SinghN/shared/models/magenta_rt3`
+
+MRT3 is an audio-to-audio model that generates an accompaniment for an input track. Here it gets no track, so only the prompt steers it. With `prompt_strategy=blank`, add `generator.use_prompt=false`.
+
+On the cluster, `experiments/generation/magentart.sh` generates for one prompt strategy on a GPU, then runs the MIR analysis. Submit it from the repo root; it adds `generator.use_prompt=false` for `blank` itself:
+`sbatch --job-name=generate_sdd_magentart experiments/generation/magentart.sh sdd`
+
+Its 12-hour limit covers `blank` and `sdd` on an H200. The other strategies have 10,000 text prompts, so add `--time=18:00:00` for them. To start on whichever H200 frees up first, add `--partition=h200,h200_preemptable`.
+
 ## Formatting
 Please format code contributions by running `ruff format`.
 

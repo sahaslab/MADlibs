@@ -1,0 +1,43 @@
+defaults:
+  - _base
+
+_target_: madlibs.generation.magentart.MagentaRT
+# Holds checkpoints/<size>.safetensors and resources/{musiccoca,spectrostream}/.
+# Download them with magenta-rt 3.0.0's CLI:
+#   mrt models init --a2a --download-path <magenta_home>
+#   mrt checkpoints download mrt3_base --a2a --download-path <magenta_home>
+magenta_home: /dartfs/rc/lab/S/SinghN/shared/models/magenta_rt3
+# mrt3_base (2.3B) is Magenta RT 3's audio-to-audio model, built to generate an
+# accompaniment for an input track. With no track here, its input-audio tokens
+# stay masked, so only the prompt (and role) steer it. mrt2_base and mrt2_small
+# also work, with MRT2's cfg_scales (musiccoca, notes, drums) and role: null.
+size: mrt3_base
+# Seconds; generated at 25 frames/s as 48 kHz stereo.
+duration: 90
+# The MRT3 model card's recommended starting point.
+temperature: 1.0
+top_k: 30
+cfg_scales:
+  musiccoca: 1.4
+  audio: 0.6
+  role: 3.6
+# The parts to generate: bass, drums, other, bass+drums, bass+other,
+# drums+other or bass+drums+other. null leaves the role masked, so the model
+# chooses.
+role: null
+# Style tokens past this RVQ level are masked, as in MRT3's evaluation setup
+# (magenta_rt's default for MRT3). null keeps all 12.
+style_rvq_levels: 6
+# The mapper moves the prompt's text embedding into MusicCoCa's audio space,
+# which is what magenta_rt does for text prompts. mapper_seed fixes its noise,
+# so each prompt gets one style embedding and the per-clip seed only changes
+# the token sampling.
+use_mapper: true
+mapper_seed: 0
+# Peak level in dBFS each clip is scaled to, matching ACE-Step's default
+# -1 dBFS. The RMS-std and longest-silence analyses depend on level, so this
+# changes their values. null writes the raw model output.
+peak_db: -1.0
+# false leaves the style masked, for unconditional clips. prompt_strategy=blank
+# needs it, since its prompts are blank.
+use_prompt: true

@@ -1,0 +1,8 @@
+name: environment_yue2
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pip
+  - uv

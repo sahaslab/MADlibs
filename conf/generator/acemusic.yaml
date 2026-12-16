@@ -1,0 +1,25 @@
+defaults:
+  - _base
+
+_target_: madlibs.generation.acemusic.ACEMusic
+# ACE Music V1 Flash's models folder: lm/, dit/ and decoder/ (10.6 GB) from
+# huggingface.co/ACE-Music/ACE-Music-V1-Flash at commit 24af681.
+checkpoint_dir: /dartfs/rc/lab/S/SinghN/shared/models/acemusic_v1_flash
+# ACE Music needs a caption, so blank prompts (prompt_strategy=blank) get this
+# one: the "no user input" marker of ACE-Step 1.5, which ACE Music grew out of.
+# The language model then plans its own caption, saved in plan.txt.
+blank_caption: "NO USER INPUT"
+# Peak level in dBFS each clip is scaled to, matching ACE-Step's default
+# -1 dBFS. The RMS-std and longest-silence analyses depend on level, so this
+# changes their values. null writes the raw model output.
+peak_db: -1.0
+params:
+  # Empty lyrics give an instrumental.
+  lyrics: ""
+  # Seconds of 48 kHz stereo; the language model can end the song earlier.
+  duration: 90
+  # true writes an ABC score before the music tokens, as in ACE Music's
+  # benchmarks. false is its command line's default.
+  abc: false
+  # -1 draws a fresh seed for every clip.
+  seed: -1

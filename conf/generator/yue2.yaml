@@ -1,0 +1,48 @@
+defaults:
+  - _base
+
+_target_: madlibs.generation.yue2.YuE2
+# Hugging Face cache for the model and decoder (8.8 GB), downloaded on
+# first use.
+checkpoint_dir: /dartfs/rc/lab/S/SinghN/shared/models/yue2
+model: m-a-p/YuE2-3B
+# The default listening decoder. m-a-p/YuE2-Vae-legacy is the one YuE2's
+# benchmarks used.
+vae: m-a-p/YuE2-Vae
+# Hugging Face commits of model and vae, pinned as YuE2's docs advise for
+# comparisons. null takes the latest.
+revision: 8f24312f187763b9854adeec87e437e2b03bbff1
+vae_revision: 152733a19ad43aa67e367f9b5503ef8075bb5126
+# The prompt is YuE2's style text. YuE2 first writes an ABC score with a Vocal
+# and an Ins (instrument) part, then generates the song from it. It sings the
+# Vocal part even with empty lyrics. true follows YuE2's instrumental workflow
+# (from the yue submodule): the Vocal notes move into Ins before the song is
+# generated. That reduces vocals but doesn't always remove them. false lets
+# YuE2 sing.
+instrumental: true
+# Sung lyrics, for instrumental: false only.
+lyrics: ""
+# full: the score has a melody and chords (saved as score.abc). melody: a
+# melody only. off: no score, for instrumental: false only.
+cot: full
+# null uses YuE2's default (1.0 for full and melody, 1.01 for off).
+cfg_scale: null
+# Seconds; 25 semantic tokens per second, decoded as 48 kHz stereo. YuE2 has no
+# length input, so this forces exactly that many tokens and the song is cut
+# off at the duration. null lets YuE2 end the song itself (up to 6 minutes).
+duration: 90
+# Overrides for YuE2's sampling settings (temperature, top_p, top_k,
+# repetition_penalty, penalty_window, min_tokens, max_tokens). null keeps its
+# defaults. abc is the score, semantic the song; duration sets the semantic
+# min_tokens and max_tokens.
+abc_sampling: null
+semantic_sampling: null
+# torch, torch-eager, or vllm (needs yue2-infer's fast extra).
+backend: torch
+# GPU memory this process may use, in GiB. YuE2 peaks at about 14 GiB.
+memory_budget_gib: 24
+low_vram: false
+# Peak level in dBFS each clip is scaled to, matching ACE-Step's default
+# -1 dBFS. The RMS-std and longest-silence analyses depend on level, so this
+# changes their values. null writes the raw model output.
+peak_db: -1.0

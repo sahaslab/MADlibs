@@ -134,6 +134,42 @@ On the cluster, `experiments/generation/magentart.sh` generates for one prompt s
 
 Its 12-hour limit covers `blank` and `sdd` on an H200. The other strategies have 10,000 text prompts, so add `--time=18:00:00` for them. To start on whichever H200 frees up first, add `--partition=h200,h200_preemptable`.
 
+### YuE2
+YuE2 runs [YuE2-3B](https://huggingface.co/m-a-p/YuE2-3B) locally with PyTorch:
+`python run_generation.py generator=yue2`
+
+It needs its own environment, `environment_yue2` (Python 3.12), and the `yue` submodule (YuE2's GitHub repo):
+`git submodule update --init yue`
+`conda env create -f environment_yue2.yml`
+`conda activate environment_yue2 && uv pip install -r requirements-yue2.txt`
+
+The model and decoder are already in `generator.checkpoint_dir`; they download there on first use.
+
+The prompt is YuE2's style text. YuE2 first writes a score with a `Vocal` and an `Ins` part, and it sings the `Vocal` part even with empty lyrics. So by default the generator follows YuE2's instrumental workflow, from the `yue` submodule: it moves the `Vocal` notes into `Ins`, then generates the song from that score. YuE2 doesn't guarantee this removes all vocals. In 5 test clips, it cut the share of energy that demucs separates as vocals from 18–36% to 5–16%. Set `generator.instrumental=false` to let YuE2 sing. YuE2 has no length input: `generator.duration` forces that many seconds of tokens, cutting the song off there. Blank prompts leave the style empty, so `blank` needs no extra override.
+
+On the cluster, `experiments/generation/yue2.sh` generates for one prompt strategy on a GPU, then runs the MIR analysis. Submit it from the repo root:
+`sbatch --job-name=generate_sdd_yue2 experiments/generation/yue2.sh sdd`
+
+On an H200 a 90 s clip takes about 35 s, so its 12-hour limit covers `sdd`. The strategies with 10,000 prompts take about 4 days, longer than the partition's 3-day limit.
+
+### ACE Music
+ACE Music runs [ACE Music V1 Flash](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash) locally. Its language model (in vLLM) plans each song and writes its music tokens, and a DiT and an audio decoder (in PyTorch) turn them into audio:
+`python run_generation.py generator=acemusic`
+
+It needs its own environment, `environment_acemusic` (Python 3.12):
+`conda env create -f environment_acemusic.yml`
+`conda activate environment_acemusic && uv pip install -r requirements-acemusic.txt`
+
+The models are already in `generator.checkpoint_dir`. This command downloads them:
+`hf download ACE-Music/ACE-Music-V1-Flash lm/ dit/ decoder/ --revision 24af681c6be59f85cca8213a898de2e0b854ea04 --local-dir /dartfs/rc/lab/S/SinghN/shared/models/acemusic_v1_flash`
+
+The prompt is ACE Music's caption, and the lyrics are empty, so the clips are instrumental. ACE Music refuses an empty caption, so blank prompts get `generator.blank_caption` instead: `NO USER INPUT`, the marker ACE-Step 1.5 uses when there is no user input. The language model first writes a plan with its own caption, tempo, key and length, which the generator saves as `plan.txt` beside each clip. `generator.params.duration` (90 s) goes into the plan, and the model can end the song a little earlier. Set `generator.params.abc=true` to have it write a score first, as in ACE Music's benchmarks.
+
+On the cluster, `experiments/generation/acemusic.sh` generates for one prompt strategy on a GPU, then runs the MIR analysis. Submit it from the repo root:
+`sbatch --job-name=generate_sdd_acemusic experiments/generation/acemusic.sh sdd`
+
+On an H200 the models take about 8 minutes to load and warm up, then a 90 s clip takes about 12 s, so its 12-hour limit covers `sdd`. The strategies with 10,000 prompts take about 33 hours: add `--time=2-00:00:00`.
+
 ## Formatting
 Please format code contributions by running `ruff format`.
 

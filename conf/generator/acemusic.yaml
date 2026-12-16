@@ -5,10 +5,7 @@ _target_: madlibs.generation.acemusic.ACEMusic
 # ACE Music V1 Flash's models folder: lm/, dit/ and decoder/ (10.6 GB) from
 # huggingface.co/ACE-Music/ACE-Music-V1-Flash at commit 24af681.
 checkpoint_dir: /dartfs/rc/lab/S/SinghN/shared/models/acemusic_v1_flash
-# ACE Music needs a caption, so blank prompts (prompt_strategy=blank) get this
-# one: the "no user input" marker of ACE-Step 1.5, which ACE Music grew out of.
-# The language model then plans its own caption, saved in plan.txt.
-blank_caption: "NO USER INPUT"
+blank_caption: ""
 # Peak level in dBFS each clip is scaled to, matching ACE-Step's default
 # -1 dBFS. The RMS-std and longest-silence analyses depend on level, so this
 # changes their values. null writes the raw model output.
